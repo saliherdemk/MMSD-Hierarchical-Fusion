@@ -19,6 +19,7 @@ local HFM fusion architecture. Experiments include notebooks and saved results.
 | `concat3_paper/` | Three-way concatenation using task-fine-tuned regional features and COCO attributes; the matched concatenation control for HFM. |
 | `fusion_full/` | The reproduced HFM with COCO attributes, combining attribute-guided text encoding, representation attention, and learned modality weighting. |
 | `fusion_clip/` | HFM with frozen CLIP attributes: four descriptive words and one affective word when affect beats neutral, otherwise five descriptive words. |
+| `fusion_clip_pair/` | Text-image HFM baseline without image attributes; the [architecture diagram](fusion_clip_pair/architecture.svg) shows the encoders, guided attention pooling, and modality fusion. |
 | `fusion_full_filtered/` | Whether removing common stopwords from COCO attribute rankings improves HFM. |
 | `fusion_attribute_dropout/` | Whether dropping all attributes for some training examples reduces reliance on them; also evaluates missing and shuffled attributes. |
 | `fusion_gated/` | Whether a tweet-conditioned gate improves control over attribute-guided text initialization. |
