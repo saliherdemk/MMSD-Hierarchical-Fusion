@@ -2,3 +2,4 @@ tqdm==4.70.1
 pillow==13.0.0
 jupyter==1.1.1
 numpy==2.5.5
+kaggle==2.2.5
