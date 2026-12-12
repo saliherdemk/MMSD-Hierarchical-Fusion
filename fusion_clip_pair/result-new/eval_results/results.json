@@ -1,0 +1,11 @@
+{
+  "precision": 0.7981462409886715,
+  "recall": 0.808133472367049,
+  "f1": 0.8031088082901554,
+  "accuracy": 0.8423236514522822,
+  "valid2_examples": 2410,
+  "checkpoint": "/kaggle/input/datasets/saliherdemkaymak/fusion-model/best_model_residual_trainable.pth",
+  "checkpoint_epoch": 1,
+  "checkpoint_best_val_loss": 0.38318189070927156,
+  "threshold": 0.5
+}
