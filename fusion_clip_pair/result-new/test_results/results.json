@@ -1,0 +1,11 @@
+{
+  "precision": 0.7968421052631579,
+  "recall": 0.7893639207507821,
+  "f1": 0.7930853850183343,
+  "accuracy": 0.8360315483603155,
+  "test2_examples": 2409,
+  "checkpoint": "/kaggle/input/datasets/outlawsmakaveli/fusion-model-weights/best_model_cross_attention.pth",
+  "checkpoint_epoch": 1,
+  "checkpoint_best_val_loss": 0.3726238608854935,
+  "threshold": 0.5
+}
