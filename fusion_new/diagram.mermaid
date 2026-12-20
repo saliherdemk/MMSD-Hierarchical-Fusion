@@ -1,0 +1,61 @@
+flowchart TD
+    A["Text Input<br/>(B, 75)"] --> B["Embedding<br/>(B, 75, 200)"]
+    B --> C["BiLSTM<br/>(B, 75, 512)"]
+
+    D["Image Input<br/>(B, N, 2048)"] --> E["Linear + ReLU<br/>(B, N, 1024)"]
+
+    O["OCR Input<br/>(B, 75)"] --> P["Embedding<br/>(B, 75, 200)"]
+
+    C --> F["Text Guide<br/>(B, 512)"]
+    E --> G["Image Guide<br/>(B, 1024)"]
+    P --> Q["OCR Guide<br/>(B, 200)"]
+
+    E --> H["Image Attention"]
+    G --> H
+    F --> H
+    Q --> H
+
+    C --> I["Text Attention"]
+    G --> I
+    F --> I
+    Q --> I
+
+    P --> J["OCR Attention"]
+    G --> J
+    F --> J
+    Q --> J
+
+    H --> K["Average Attention Weights"]
+    K --> L["Weighted Image Pooling"]
+    E --> L
+    L --> M["Image Vector<br/>(B, 1024)"]
+
+    I --> N["Average Attention Weights"]
+    N --> R["Weighted Text Pooling"]
+    C --> R
+    R --> S["Text Vector<br/>(B, 512)"]
+
+    J --> T["Average Attention Weights"]
+    T --> U["Weighted OCR Pooling"]
+    P --> U
+    U --> V["OCR Vector<br/>(B, 200)"]
+
+    M --> W["Image Score"]
+    S --> X["Text Score"]
+    V --> Y["OCR Score"]
+
+    W --> Z["Masked Softmax<br/>(B, 3)<br/>missing OCR dropped"]
+    X --> Z
+    Y --> Z
+
+    M --> AA["Image Projection<br/>1024 → 512"]
+    S --> AB["Text Projection<br/>512 → 512"]
+    V --> AC["OCR Projection<br/>200 → 512"]
+
+    AA --> AD["Weighted Fusion<br/>(B, 512)"]
+    AB --> AD
+    AC --> AD
+    Z --> AD
+
+    AD --> AE["Classifier<br/>512 → 256 → 1"]
+    AE --> AF["Output Logit<br/>(B,)"]

@@ -1,0 +1,13 @@
+{
+  "seed": 44,
+  "precision": 0.7675312199807877,
+  "recall": 0.8331595411887383,
+  "f1": 0.799,
+  "accuracy": 0.8331257783312578,
+  "test_examples": 2409,
+  "checkpoint": "/kaggle/input/datasets/fruich/fusion-model-checkpoint/best_model_seed_44.pth",
+  "checkpoint_epoch": 3,
+  "checkpoint_validation_f1": 0.81089258698941,
+  "checkpoint_validation_loss": 0.6375297104174665,
+  "threshold": 0.5
+}
