@@ -6,56 +6,59 @@ flowchart TD
 
     O["OCR Input<br/>(B, 75)"] --> P["Embedding<br/>(B, 75, 200)"]
 
+    AT["Attribute Input<br/>(B, 5)"] --> AU["Embedding<br/>(B, 5, 200)"]
+
     C --> F["Text Guide<br/>(B, 512)"]
     E --> G["Image Guide<br/>(B, 1024)"]
     P --> Q["OCR Guide<br/>(B, 200)"]
+    AU --> R["Attribute Guide<br/>(B, 200)"]
 
     E --> H["Image Attention"]
+    C --> I["Text Attention"]
+    P --> J["OCR Attention"]
+    AU --> K["Attribute Attention"]
+
     G --> H
     F --> H
     Q --> H
+    R --> H
 
-    C --> I["Text Attention"]
     G --> I
     F --> I
     Q --> I
+    R --> I
 
-    P --> J["OCR Attention"]
     G --> J
     F --> J
     Q --> J
+    R --> J
 
-    H --> K["Average Attention Weights"]
-    K --> L["Weighted Image Pooling"]
+    G --> K
+    F --> K
+    Q --> K
+    R --> K
+
+    H --> L["Weighted Image Pooling<br/>(B, 1024)"]
     E --> L
-    L --> M["Image Vector<br/>(B, 1024)"]
+    I --> M["Weighted Text Pooling<br/>(B, 512)"]
+    C --> M
+    J --> N["Weighted OCR Pooling<br/>(B, 200)"]
+    P --> N
+    K --> S["Weighted Attribute Pooling<br/>(B, 200)"]
+    AU --> S
 
-    I --> N["Average Attention Weights"]
-    N --> R["Weighted Text Pooling"]
-    C --> R
-    R --> S["Text Vector<br/>(B, 512)"]
+    L --> T["Modality Scores"]
+    M --> T
+    N --> T
+    S --> T
+    T --> U["Masked Softmax<br/>(B, 4)<br/>missing OCR dropped"]
 
-    J --> T["Average Attention Weights"]
-    T --> U["Weighted OCR Pooling"]
-    P --> U
-    U --> V["OCR Vector<br/>(B, 200)"]
+    L --> V["Projections<br/>1024 / 512 / 200 / 200 → 512"]
+    M --> V
+    N --> V
+    S --> V
+    V --> W["Weighted Fusion<br/>(B, 512)"]
+    U --> W
 
-    M --> W["Image Score"]
-    S --> X["Text Score"]
-    V --> Y["OCR Score"]
-
-    W --> Z["Masked Softmax<br/>(B, 3)<br/>missing OCR dropped"]
-    X --> Z
-    Y --> Z
-
-    M --> AA["Image Projection<br/>1024 → 512"]
-    S --> AB["Text Projection<br/>512 → 512"]
-    V --> AC["OCR Projection<br/>200 → 512"]
-
-    AA --> AD["Weighted Fusion<br/>(B, 512)"]
-    AB --> AD
-    AC --> AD
-    Z --> AD
-
-    AD --> AE["Classifier<br/>512 → 256 → 1"]
-    AE --> AF["Output Logit<br/>(B,)"]
+    W --> X["Classifier<br/>512 → 256 → 1"]
+    X --> Y["Output Logit<br/>(B,)"]

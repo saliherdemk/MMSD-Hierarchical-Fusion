@@ -1,13 +1,20 @@
 {
   "seed": 44,
-  "precision": 0.7675312199807877,
+  "precision": 0.7841020608439647,
   "recall": 0.8331595411887383,
-  "f1": 0.799,
-  "accuracy": 0.8331257783312578,
+  "f1": 0.80788675429727,
+  "accuracy": 0.842258198422582,
+  "no_ocr": {
+    "precision": 0.7770204479065238,
+    "recall": 0.8321167883211679,
+    "f1": 0.8036253776435045,
+    "accuracy": 0.838107098381071
+  },
+  "no_ocr_prediction_changes": 78,
   "test_examples": 2409,
   "checkpoint": "/kaggle/input/datasets/fruich/fusion-model-checkpoint/best_model_seed_44.pth",
   "checkpoint_epoch": 3,
-  "checkpoint_validation_f1": 0.81089258698941,
-  "checkpoint_validation_loss": 0.6375297104174665,
+  "checkpoint_validation_f1": 0.8150789607743251,
+  "checkpoint_validation_loss": 0.6067327382653581,
   "threshold": 0.5
 }
