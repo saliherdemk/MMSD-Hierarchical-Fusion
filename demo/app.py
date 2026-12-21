@@ -298,7 +298,7 @@ if __name__ == "__main__":
         ],
         outputs=[
             gr.Label(label="Prediction", num_top_classes=2),
-            gr.Textbox(label="OCR text read from image"),
+            gr.Textbox(label="OCR text read from image", lines=6, max_lines=12),
             gr.Textbox(label="Predicted image attributes"),
             gr.Textbox(label="Status"),
         ],
