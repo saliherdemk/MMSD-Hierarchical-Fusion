@@ -1,7 +1,7 @@
 # Figure sources
 
 These PNG crops reproduce figures from the supplied papers. The shortened
-`report.tex` uses only the Cai architecture crop, with a caption crediting its
+`research_report.tex` uses only the Cai architecture crop, with a caption crediting its
 authors and original figure number. The other crops remain reference assets.
 Figures were rendered at 300 dpi and cropped to exclude surrounding text and
 the original captions. Diagram contents were not redrawn or modified.
@@ -21,7 +21,7 @@ Copyright remains with the respective rights holders. Citation is attribution,
 not a license grant. Reuse and redistribution permissions have not been verified.
 
 `clip_pipeline.tex` is an original TikZ vector schematic of the local CLIP
-attribute-extraction intervention. It is compiled directly by `report.tex` and
+attribute-extraction intervention. It is compiled directly by `research_report.tex` and
 does not depict measured attention weights or an observed example.
 # Presentation example
 

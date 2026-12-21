@@ -1,5 +1,11 @@
+gradio
 tqdm==4.70.1
+torch
+torchvision
+timm
+paddlepaddle
+paddleocr>=3
 pillow==13.0.0
 jupyter==1.1.1
-numpy==2.5.5
+numpy>=2.0,<2.4
 kaggle==2.2.5

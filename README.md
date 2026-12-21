@@ -37,4 +37,4 @@ Test F1 (%) on MMSD `test2` (2,409 rows), mean ± standard deviation over seeds
 | **HFM + OCR + attributes (final model)** | **80.76 ± 0.03** |
 
 The final model's checkpoints, notebooks, and saved per seed results are in
-`fusion_ocr/`; the written research report is [report.pdf](report.pdf).
+`fusion_ocr/`; the written research report is [research_report.pdf](research_report.pdf).

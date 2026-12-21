@@ -43,5 +43,5 @@ The `notebooks/` directory contains image classifier fine tuning, regional featu
 extraction, and COCO attribute predictor training. These prepare the visual inputs
 used by the experiments.
 
-`report.pdf` and `report.tex` present the literature review, methods, results, and
+`research_report.pdf` and `research_report.tex` present the literature review, methods, results, and
 limitations. `tables/` holds the report tables and `figures/` contains the report diagrams.
