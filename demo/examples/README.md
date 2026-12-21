@@ -1,32 +1,8 @@
 # Demo examples
 
-## 1. Starter pack meme — sarcastic
-
-- Image: `713934461159804929.jpg`
-- Tweet text:
-  ```
-  some brutal honesty right here . # memeoftheday # instacomedy # funny # reality  # starterpack # clubbing # over40 …
-  ```
-- OCR: `THE"IMOVER40BUTSTILLGO CLUBBING" ITALIA aD STARTER PACK Make a Meme+`
-- Dataset label: sarcastic; seed 42 prediction: sarcastic (0.998)
-
-## 2. Donut fact meme — sarcastic
-
-- Image: `909809856114171905.jpg`
-- Tweet text:
-  ```
-  some monday motivation to start the week . # monday # mondaymorning # mondaymotivaton   tweet post # memes
-  ```
-- OCR: `DONUT FACT #18 Donuts are healthier than Crystal Meth.`
-- Dataset label: sarcastic; seed 42 prediction: sarcastic (0.998)
-
-## 3. "Sarcasm: one of the services I offer" — failure case
-
-- Image: `684746305810239488.jpg`
-- Tweet text:
-  ```
-   and you 're welcome
-  ```
-- OCR: `SARCASM: JUST ONE OF THE MANY SERVICES I OFFER`
-- Dataset label: not sarcastic; seed 42 prediction: sarcastic (0.671)
-
+| ID | Tweet text | Label | OCR | No OCR | Result |
+|---|---|---|---|---|---|
+| `861946619478110208` | `always remember , exposure can go both ways !  # art # artist # exposure` | sarcastic | 0.733 → sarcastic | 0.412 → not | correct with OCR |
+| `877816574240972802` | `hell yeah !  # funny # sleepwell # dreamon # fail` | sarcastic | 1.000 → sarcastic | 1.000 → sarcastic | correct either way |
+| `908340348807606274` | `today ’ s  shirt :` | not sarcastic | 0.039 → not | 0.016 → not | correct either way |
+| `822225526987190272` | `when one of your bffs went into labor last night and you eventually figure out you have the wrong number for her husband .` | not sarcastic | 0.637 → sarcastic | 0.406 → not | wrong with OCR |
