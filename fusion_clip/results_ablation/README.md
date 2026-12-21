@@ -18,9 +18,7 @@ not stored here. Descriptive-only uses the same expanded embeddings and HFM.
 
 Descriptive-only F1 is **79.74 ± 0.10%**, versus **80.32 ± 0.38%** for
 sentiment-aware CLIP. The mean difference is **+0.58 percentage points**.
-`python scripts/report_results.py` from the repository root verifies predictions,
-checkpoint selection, summaries, and threshold selection and regenerates the
-paper tables.
+Saved `results.json` files contain all reported metrics.
 
 Generated case lists, duplicate aggregate tables, reconstructed attribute files,
 download metadata, and checkpoints are omitted from this compact research
