@@ -85,8 +85,8 @@ Gradio prints a local URL (usually `http://127.0.0.1:7860`). Paste a tweet
 from `demo/examples/README.md` into the text box, upload the matching image
 from `demo/examples/`, and submit.
 
-The model checkpoints and image encoders are not committed; place them in
-`demo/artifacts/` (or point `DEMO_ARTIFACTS` at another directory):
+The model checkpoints and image encoders come from the training notebooks and
+are placed in `demo/artifacts/` (or point `DEMO_ARTIFACTS` at another directory):
 
 ```
 demo/artifacts/
@@ -121,13 +121,14 @@ with `python tables/build_practical_tables.py`; the pipeline diagram source is
 The raw MMSD text, images, vocabularies, and attributes come from the public
 upstream repository at
 <https://github.com/headacheboy/data-of-multimodal-sarcasm-detection>, pinned
-at revision `f42b16510208624d91fa545ca9bb64c6335f971e`. That repository has no
-licence file, so this project does not redistribute the raw assets. Download or
-mount them locally and place them under the paths expected by the notebooks
-(`/kaggle/input/datasets/fruich/mmsd-full/data/...` on Kaggle). The COCO 2017
+at revision `f42b16510208624d91fa545ca9bb64c6335f971e`, and are mirrored on
+Kaggle at <https://www.kaggle.com/datasets/fruich/mmsd-full>. That repository
+has no licence file, so this project does not redistribute the raw assets.
+Download or mount them locally and place them under the paths expected by the
+notebooks (`/kaggle/input/...` on Kaggle). The COCO 2017
 training images and captions used for the attribute predictor are available
 from the COCO dataset distribution. Trained model weights, cached features, and
-the demo artifacts are excluded from Git and must be placed or generated as
-described above. The written report is `practical_report.pdf`.
+the demo artifacts must be placed or generated as described above. The written
+report is `practical_report.pdf`.
 
 
