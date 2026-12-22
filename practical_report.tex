@@ -57,7 +57,7 @@ Mean F1 over seeds 42, 43, and 44 is the primary summary; the test threshold is 
 \label{sec:novelty}
 
 \subsection{Related work}
-Cai et al.~\cite{cai2019} introduce MMSD and the hierarchical fusion model. HFM uses five predicted image attribute words to initialize the text encoder, applies attention guided by the other modalities, and learns modality weights. The predicted attributes are produced by object and action oriented image classifiers, so they summarise the scene but do not transcribe exact words in the image. Earlier multimodal social media work such as Schifanella et al.~\cite{schifanella2016} combines text and image signals, and Poria et al.~\cite{poria2016} study deep convolutional text models for sarcastic tweets. More recent methods use dynamic routing transformers~\cite{tian2023} or contrastive learning for debiasing~\cite{jia2024}. These alternatives model tweet--image interaction but do not expose text inside the image as a separate aligned modality.
+Cai et al.~\cite{cai2019} introduce MMSD and the hierarchical fusion model. HFM uses five predicted image attribute words to initialize the text encoder, applies attention guided by the other modalities, and learns modality weights. The predicted attributes are produced by object and action oriented image classifiers, so they summarise the scene but do not transcribe exact words in the image. Earlier multimodal social media work such as Schifanella et al.~\cite{schifanella2016} combines text and image signals, and Poria et al.~\cite{poria2016} study deep convolutional text models for sarcastic tweets. More recent methods use dynamic routing transformers~\cite{tian2023} or contrastive learning for debiasing~\cite{jia2024}. These papers provide background; the comparison below is restricted to the systems trained and evaluated locally in this repository, so no unverified claims are made about external implementations that were not run here.
 
 \subsection{Novelty statement}
 \begin{enumerate}
@@ -67,10 +67,10 @@ Cai et al.~\cite{cai2019} introduce MMSD and the hierarchical fusion model. HFM 
 \item \textbf{How it is tested.} The report compares three seed models against a text only baseline, concatenation baselines, HFM with COCO attributes, and the prior CLIP attribute variant. A test time ablation zeros OCR tokens on the trained checkpoints, and a demo examines one case helped by OCR and one case harmed by it.
 \end{enumerate}
 
-Table~\ref{tab:alternatives} compares the closest alternatives on the dimensions relevant to the contribution. Local F1 values are from this repository; entries marked ``not run'' are external methods discussed from their publications rather than reimplemented here.
+Table~\ref{tab:alternatives} compares the systems trained in this repository on the dimensions relevant to the contribution. Local F1 values are from this repository, and external literature entries are not listed as rows because they were not reimplemented or measured here.
 
 \begin{table*}[t]
-\caption{Closest alternatives and the proposed four modality system. Local F1 is mean $\pm$ sample SD (\%) on MMSD test over seeds 42--44.}
+\caption{Locally evaluated alternatives and the proposed four modality system. Local F1 is mean $\pm$ sample SD (\%) on MMSD test over seeds 42--44.}
 \label{tab:alternatives}
 \centering
 \footnotesize
@@ -79,10 +79,9 @@ Table~\ref{tab:alternatives} compares the closest alternatives on the dimensions
 \toprule
 Method & Inputs & Fusion or interaction & OCR explicit & Missing OCR handling & Local F1 \\
 \midrule
-Poria et al.~\cite{poria2016} & tweet text & deep convolutional text model & no & not applicable & not run \\
-Schifanella et al.~\cite{schifanella2016} & tweet text, image & multimodal platform classifier & no & not described & not run \\
-Tian et al.~\cite{tian2023} & tweet text, image & dynamic routing transformer & no & not described & not run \\
-Jia et al.~\cite{jia2024} & tweet text, image & contrastive debiasing & no & not described & not run \\
+Text only BiLSTM & text & BiLSTM with mean pooling & no & not applicable & $78.38\pm0.36$ \\
+Concat2, fine tuned image & text, regions & concatenation before classifier & no & not applicable & $79.72\pm0.90$ \\
+Concat3, ImageNet image & text, regions, COCO attrs & concatenation before classifier & no & not applicable & $80.17\pm0.45$ \\
 Concat3, fine tuned image & text, regions, COCO attrs & concatenation before classifier & no & not applicable & $79.90\pm0.49$ \\
 HFM, COCO attrs (this repo) & text, regions, COCO attrs & guided hierarchical attention, modality weights & no & not applicable & $80.16\pm0.78$ \\
 HFM, CLIP attrs (this repo) & text, regions, CLIP attrs & guided hierarchical attention, modality weights & no & not applicable & $80.32\pm0.38$ \\
