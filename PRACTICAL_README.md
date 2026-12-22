@@ -57,6 +57,47 @@ image by OCR as an explicit fourth modality inside that hierarchical fusion:
 Means ± standard deviation over seeds 42, 43, and 44 on the test split (2,409
 rows), fixed 0.5 probability threshold.
 
+## Demo
+
+`demo/app.py` is a Gradio interface for the final HFM + OCR model. Given the
+tweet text and its image, it shows:
+
+- the sarcasm prediction with probability (`Sarcastic` / `Not sarcastic`),
+- the OCR text detected in the image (or `[no text detected]`),
+- the five predicted COCO attribute words,
+- the status line with `P(sarcastic)`.
+
+[`demo/examples/`](demo/examples/) holds four example tweets with their images
+and the observed outputs with and without OCR, including one case where OCR
+flips the prediction to the correct label and one where it flips it to the
+wrong label.
+
+### How to run the demo
+
+Use Python 3.13 (pinned in `.python-version`). From the repository root:
+
+```bash
+pip install -r requirements.txt
+python demo/app.py
+```
+
+Gradio prints a local URL (usually `http://127.0.0.1:7860`). Paste a tweet
+from `demo/examples/README.md` into the text box, upload the matching image
+from `demo/examples/`, and submit.
+
+The model checkpoints and image encoders are not committed; place them in
+`demo/artifacts/` (or point `DEMO_ARTIFACTS` at another directory):
+
+```
+demo/artifacts/
+  best_model_seed_42.pth          # final HFM checkpoint (seed 42)
+  finetuned_resnet50v2.pt         # timm resnetv2_50.a1h_in1k spatial encoder
+  resnet101_coco.pt               # ResNet-101 COCO attribute predictor
+```
+
+The vocabularies and embeddings (`words/` and `ExtractWords/`) are already in
+`demo/artifacts/`. Set `DEMO_SEED` to choose a different seed checkpoint. 
+
 ## Running the notebooks
 
 Run the notebooks on Kaggle with a GPU (T4):
@@ -70,6 +111,23 @@ Run the notebooks on Kaggle with a GPU (T4):
    `test_predictions.csv` per seed.
 
 Saved outputs for the submitted model are already in
-`fusion_ocr/result/`.
+`fusion_ocr/result/`. The report tables are regenerated from those summaries
+with `python tables/build_practical_tables.py`; the pipeline diagram source is
+`figures/ocr_pipeline.tex`, and the demo examples are documented in
+`demo/examples/README.md`.
+
+## Data access
+
+The raw MMSD text, images, vocabularies, and attributes come from the public
+upstream repository at
+<https://github.com/headacheboy/data-of-multimodal-sarcasm-detection>, pinned
+at revision `f42b16510208624d91fa545ca9bb64c6335f971e`. That repository has no
+licence file, so this project does not redistribute the raw assets. Download or
+mount them locally and place them under the paths expected by the notebooks
+(`/kaggle/input/datasets/fruich/mmsd-full/data/...` on Kaggle). The COCO 2017
+training images and captions used for the attribute predictor are available
+from the COCO dataset distribution. Trained model weights, cached features, and
+the demo artifacts are excluded from Git and must be placed or generated as
+described above. The written report is `practical_report.pdf`.
 
 

@@ -37,4 +37,14 @@ Test F1 (%) on MMSD `test2` (2,409 rows), mean ± standard deviation over seeds
 | **HFM + OCR + attributes (final model)** | **80.76 ± 0.03** |
 
 The final model's checkpoints, notebooks, and saved per seed results are in
-`fusion_ocr/`; the written research report is [research_report.pdf](research_report.pdf).
+`fusion_ocr/`. The written reports are [practical_report.pdf](practical_report.pdf)
+and [research_report.pdf](research_report.pdf).
+
+## Demo
+
+[`demo/`](demo/) contains a local Gradio interface for the final OCR model.
+Enter a tweet and its image to get the sarcasm probability, the OCR text read
+from the image, and the five predicted image attributes. See
+[demo/README.md](demo/README.md) for the model file layout and run steps, and
+[demo/examples/](demo/examples/) for sample tweets and images with expected
+outputs.

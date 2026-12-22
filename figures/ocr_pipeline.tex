@@ -1,0 +1,36 @@
+% Schematic for the practical report; compiled as part of practical_report.tex.
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=10mm, text width=30mm, fill=black!3},
+  mod/.style={box, draw=blue!60!black, fill=blue!5},
+  fusion/.style={box, text width=128mm, draw=green!45!black, fill=green!4},
+  flow/.style={-{Latex[length=2mm]}, thick}]
+% Inputs and encoders
+\node[mod] (tweet) at (0,0) {Tweet tokens};
+\node[mod] (ocr) at (4.1,0) {OCR text from image};
+\node[mod] (image) at (8.2,0) {Image $448\times448$};
+\node[mod] (attr) at (12.3,0) {Top-5 COCO attribute words};
+
+\node[box] (lstm) at (0,-1.8) {BiLSTM $256+256$ per token;\\image guide initializes state};
+\node[box] (ocr_emb) at (4.1,-1.8) {Shared word embeddings\\and missing text mask};
+\node[box] (regions) at (8.2,-1.8) {Frozen ResNetV2-50\\$196\times2048\to1024$ regions};
+\node[box] (attr_emb) at (12.3,-1.8) {Five GloVe vectors\\of 200 values each};
+
+\draw[flow] (tweet) -- (lstm);
+\draw[flow] (ocr) -- (ocr_emb);
+\draw[flow] (image) -- (regions);
+\draw[flow] (attr) -- (attr_emb);
+
+% Fusion
+\node[fusion] (fusion) at (6.15,-3.9) {Guided attention: four targets (image, text, OCR, attributes) attended by all four guides, with text and OCR positions masked.\\
+If OCR is empty, its attention is masked and its modality score is set to $-\infty$; otherwise four learned modality scores are normalized by a softmax.\\
+Each refined vector is projected to 512 values and the weighted sum is passed to the classifier.};
+\draw[flow] (lstm.south) -- (lstm.south |- fusion.north);
+\draw[flow] (ocr_emb.south) -- (ocr_emb.south |- fusion.north);
+\draw[flow] (regions.south) -- (regions.south |- fusion.north);
+\draw[flow] (attr_emb.south) -- (attr_emb.south |- fusion.north);
+
+% Classifier
+\node[box, text width=55mm] (classifier) at (6.15,-5.85) {MLP $512\to256\to1$\\sigmoid $\to P(\text{sarcastic})$};
+\draw[flow] (fusion.south) -- (classifier.north);
+\end{tikzpicture}
