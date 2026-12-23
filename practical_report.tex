@@ -39,7 +39,7 @@ multimodal sarcasm detection, hierarchical fusion, OCR, image attributes, MMSD
 \section{Problem, Intended Use, and Success Criteria}
 
 \subsection{Problem and intended users}
-The task is binary sarcasm classification for English tweets that have an attached image. Given a tweet $x$ and image $I$, the system outputs the probability that the author is being sarcastic. Potential users are social media analysts and content moderation or sentiment monitoring teams that already receive both pieces of content and want to flag sarcastic posts before downstream sentiment analysis misreads them. A caption such as ``great weather'' may be positive on its own but sarcastic over a photograph of a storm; the image can also contain a caption, sign, or meme text that carries the missing context.
+The task is binary sarcasm classification for English tweets that have an attached image. Given a tweet and its attached image, the system outputs the probability that the author is being sarcastic. Potential users are social media analysts and content moderation or sentiment monitoring teams that already receive both pieces of content and want to flag sarcastic posts before downstream sentiment analysis misreads them. A caption such as ``great weather'' may be positive on its own but sarcastic over a photograph of a storm; the image can also contain a caption, sign, or meme text that carries the missing context.
 
 The information realistically available in deployment is the tweet text, the attached image, and whatever can be computed from the image: regions, OCR text, and predicted visual attributes. The system should classify posts from these inputs, remain usable when an image has no readable text, and expose its intermediate OCR and attribute predictions so a human analyst can judge the evidence. It is a decision aid rather than an autonomous moderation authority.
 
@@ -48,7 +48,7 @@ The practical target is positive class F1 on the held out MMSD test split ($2{,}
 \begin{enumerate}
 \item improve mean positive class F1 over the reproduced HFM with COCO attributes and the prior CLIP attribute variant; text only and concatenation references are tabulated for context;
 \item compare against the reproduced HFM with COCO attributes under the same splits, visual features, and seeds;
-\item show through a test time ablation that the OCR tokens contribute to the trained model, and verify that missing OCR is masked without failing;
+\item test the OCR contribution by removing OCR at test time, and confirm the model still runs when OCR is missing;
 \item provide a runnable local example and document its latency, memory, and artifact requirements.
 \end{enumerate}
 Mean F1 over seeds 42, 43, and 44 is the primary summary; the test threshold is fixed at $0.5$ and is not tuned. Section~\ref{sec:results} reports whether each criterion was met.
@@ -75,17 +75,17 @@ Table~\ref{tab:alternatives} summarises the locally trained systems on the dimen
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{P{29mm}P{31mm}P{38mm}P{13mm}P{26mm}r}
+\begin{tabular}{P{30mm}P{38mm}P{45mm}P{16mm}r}
 \toprule
-Method & Inputs & Fusion or interaction & OCR explicit & Missing OCR handling & Local F1 \\
+Method & Inputs & Fusion or interaction & OCR explicit & Local F1 \\
 \midrule
-Text only BiLSTM & text & BiLSTM with mean pooling & no & not applicable & $78.38\pm0.36$ \\
-Concat2, fine tuned image & text, regions & concatenation before classifier & no & not applicable & $79.72\pm0.90$ \\
-Concat3, ImageNet image & text, regions, COCO attrs & concatenation before classifier & no & not applicable & $80.17\pm0.45$ \\
-Concat3, fine tuned image & text, regions, COCO attrs & concatenation before classifier & no & not applicable & $79.90\pm0.49$ \\
-HFM, COCO attrs (this repo) & text, regions, COCO attrs & guided hierarchical attention, modality weights & no & not applicable & $80.16\pm0.78$ \\
-HFM, CLIP attrs (this repo) & text, regions, CLIP attrs & guided hierarchical attention, modality weights & no & not applicable & $80.32\pm0.38$ \\
-\textbf{HFM + OCR + COCO attrs} & text, regions, OCR, COCO attrs & guided hierarchical attention with masked OCR and four modality scores & \textbf{yes} & attention mask and $-\infty$ modality score & $\mathbf{80.76\pm0.03}$ \\
+Text only BiLSTM & text & BiLSTM with mean pooling & no & $78.38\pm0.36$ \\
+Concat2, fine tuned image & text, regions & concatenation before classifier & no & $79.72\pm0.90$ \\
+Concat3, ImageNet image & text, regions, COCO attrs & concatenation before classifier & no & $80.17\pm0.45$ \\
+Concat3, fine tuned image & text, regions, COCO attrs & concatenation before classifier & no & $79.90\pm0.49$ \\
+HFM, COCO attrs (this repo) & text, regions, COCO attrs & guided hierarchical attention, modality weights & no & $80.16\pm0.78$ \\
+HFM, CLIP attrs (this repo) & text, regions, CLIP attrs & guided hierarchical attention, modality weights & no & $80.32\pm0.38$ \\
+\textbf{HFM + OCR + COCO attrs} & text, regions, OCR, COCO attrs & guided hierarchical attention with masked OCR and four modality scores & \textbf{yes} & $\mathbf{80.76\pm0.03}$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -154,12 +154,7 @@ The model is trained for seeds 42, 43, and 44 with weighted binary cross entropy
 \label{sec:protocol}
 
 \subsection{Evaluation protocol}
-All models are evaluated on the same filtered MMSD test split of 2,409 examples. Positive class precision, recall, F1, and accuracy are computed as
-\begin{align}
-P &= \frac{TP}{TP+FP}, & R &= \frac{TP}{TP+FN}, \\
-F_1 &= \frac{2TP}{2TP+FP+FN}, & \mathrm{Acc} &= \frac{TP+TN}{N},
-\end{align}
-using the fixed threshold $p>0.5$. Each trained seed contributes one test score; tables report mean $\pm$ sample standard deviation across seeds 42, 43, and 44. Checkpoint selection uses validation F1 only. The threshold was not tuned, and no test example was used to choose the OCR extraction rule or the model.
+All models are evaluated on the same filtered MMSD test split of 2,409 examples. Positive class precision, recall, F1, and accuracy are computed from true positives, false positives, false negatives, and true negatives using the fixed threshold $p>0.5$. Each trained seed contributes one test score; tables report mean $\pm$ sample standard deviation across seeds 42, 43, and 44. Checkpoint selection uses validation F1 only. The threshold was not tuned, and no test example was used to choose the OCR extraction rule or the model.
 
 \subsection{Reference models and controls}
 The primary comparisons are HFM with COCO attributes (the local reproduction of Cai et al.~\cite{cai2019}), HFM with CLIP attributes (the prior research project model from this repository~\cite{radford2021}), and the final HFM with OCR. Text only and concatenation systems are included in Tables~\ref{tab:alternatives} and~\ref{tab:results} as reference points. The test time OCR ablation and the missing OCR split evaluate the fourth modality. All models use the same splits and the same three seeds where applicable.
@@ -183,10 +178,9 @@ Table~\ref{tab:results} reports the main test results. The final HFM with OCR re
 \input{tables/practical_results.tex}
 \end{table*}
 
-The final row improves precision and recall over HFM COCO (77.32 versus 76.89 and 84.53 versus 83.73), and accuracy rises from 83.51 to 83.96. The final seed standard deviation is much smaller than the comparison models' on F1, but this does not show that OCR makes training generally more stable: three seeds share the same cached features and the models produce highly similar predictions, and the two confidence intervals overlap substantially. We make no significance claim. The comparison is exploratory across several models, and the final model differs from HFM COCO in its OCR path, masking, and parameter count, so the 0.60 point difference cannot be attributed to OCR alone.
+The final row improves precision and recall over HFM COCO (77.32 versus 76.89 and 84.53 versus 83.73), and accuracy rises from 83.51 to 83.96. The final seed standard deviation is much smaller than the comparison models' on F1, but this does not show that OCR makes training generally more stable: three seeds share the same cached features and the models produce highly similar predictions, and the two confidence intervals overlap substantially.
 
-\subsection{OCR ablation and missing OCR}
-Table~\ref{tab:ablation} shows the test time ablation. Zeroing OCR lowers mean F1 from $80.76$ to $80.38$\% (a difference of 0.37 points), precision from $77.32$ to $76.81$\% (0.51 points), recall from $84.53$ to $84.32$\% (0.21 points), and accuracy from $83.96$ to $83.62$\% (0.35 points). Predicted labels change for 41, 58, and 78 test examples for seeds 42, 43, and 44, a mean of 59 examples or 2.45\% of the test split. Per seed F1 falls from 80.76 to 80.24, from 80.73 to 80.55, and from 80.79 to 80.36 respectively. The direction is consistent across seeds and the third criterion is met: OCR tokens contribute within the trained model, and the model runs normally on the 619 test rows with no OCR.
+Table~\ref{tab:ablation} shows the test time ablation. Zeroing OCR lowers mean F1 from 80.757\% to 80.384\%, a difference of 0.374 percentage points (rounded to 80.76 and 80.38 in Table~\ref{tab:ablation}), precision from 77.32 to 76.81\% (0.51 points), recall from 84.53 to 84.32\% (0.21 points), and accuracy from 83.96 to 83.62\% (0.35 points). Predicted labels change for 41, 58, and 78 test examples for seeds 42, 43, and 44, a mean of 59 examples or 2.45\% of the test split. Per seed F1 falls from 80.76 to 80.24, from 80.73 to 80.55, and from 80.79 to 80.36 respectively. The direction is consistent across seeds and the third criterion is met: OCR tokens contribute within the trained model, and the model runs normally on the 619 test rows with no OCR.
 
 \begin{table*}[t]
 \caption{Test time OCR ablation on the three trained final checkpoints. ``Changed'' counts test examples whose predicted label flips when OCR is zeroed; per seed values are 41/58/78. Mean $\pm$ sample SD in percent.}
@@ -225,11 +219,11 @@ Tweet ID & Tweet text & Gold & With OCR & OCR zeroed & Outcome \\
 \centering
 \begin{minipage}[c]{0.44\textwidth}
 \centering
-\includegraphics[height=4.6cm]{demo/examples/861946619478110208.jpg}
+\includegraphics[height=9cm]{demo/examples/861946619478110208.jpg}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.32\textwidth}
 \centering
-\includegraphics[height=4.6cm]{demo/examples/822225526987190272.jpg}
+\includegraphics[height=9cm]{demo/examples/822225526987190272.jpg}
 \end{minipage}
 \caption{Left: the OCR helped case (ID \texttt{861946619478110208}), a cartoon whose joke is the word ``exposure'' in the client's offer. Right: the failure case (ID \texttt{822225526987190272}), a phone screenshot whose message transcript causes a false sarcastic prediction when OCR is present.}
 \label{fig:examples}
@@ -239,7 +233,7 @@ Tweet ID & Tweet text & Gold & With OCR & OCR zeroed & Outcome \\
 
 \textbf{Correct but redundant case.} Tweet \texttt{877816574240972802} says ``hell yeah ! \# funny \# sleepwell \# dreamon \# fail'' and is labeled sarcastic. Its image is a plain white card reading ``don't give up on your dreams. keep sleeping.'' The model predicts 1.000 with or without OCR. In the live demo the COCO attributes also include generic function words such as ``a'', ``of'', and ``the'', illustrating that the top five attribute predictor outputs are noisy and that the tweet hashtags plus other image signals already drive this prediction. The OCR transcript is still shown and matches the image text.
 
-\textbf{Failure caused by conflicting image text.} Tweet \texttt{822225526987190272} says ``when one of your bffs went into labor last night and you eventually figure out you have the wrong number for her husband .'' and is labeled not sarcastic. The attached image is a screenshot of a text message conversation with a wrong number, including lines such as ``Are you a father????'', ``Hell nah'', ``But I can be ur daddy'', and ``No wrong number dude''. PaddleOCR transcribes the conversation including the phone's status bar and messaging interface. Without OCR the model predicts 0.406 (not sarcastic, correct); with OCR it predicts 0.637 (sarcastic, wrong). Some of the transcript contains teasing lines that can resemble sarcasm, and the mismatch between the funny transcript and the tweet's confused story may also push the classifier toward sarcastic. The model has no way to distinguish a ``wrong number'' comedic exchange from sarcastic intent in this context, and the screenshot's OCR noise (``Sprint 3G'', ``11:36'', ``Messages'') reduces the evidence quality. This is a realistic conflicting input: the OCR text is genuine but its relation to the target label is misleading.
+\textbf{Failure caused by conflicting image text.} Tweet \texttt{822225526987190272} is labeled not sarcastic. Its image, shown in Fig.~\ref{fig:examples} (right), is a screenshot of a wrong number text exchange whose joking lines resemble sarcasm. Without OCR the model predicts 0.406 (not sarcastic, correct); with OCR it predicts 0.637 (sarcastic, wrong). The screenshot text is cluttered and ambiguous rather than clearly sarcastic, so it can support either label. The OCR prediction is also weak, only 0.137 above the threshold, showing low confidence; small OCR noise or wording changes could easily push the result to either side. This is a realistic conflicting input where extra text hurts the prediction.
 
 \textbf{Additional error and OCR quality observations.} Example \texttt{908340348807606274} (text ``today ' s shirt :'', image of a T-shirt reading ``IM DOING GREAT THANKSFORASKING'') is a correct negative with low probabilities (0.039 with OCR, 0.016 without), so OCR does not always move predictions strongly; the transcript also merges words into ``THANKSFORASKING''. Across the test split, the final seed 42 checkpoint has 812 true positives, 240 false positives, 147 false negatives, and 1,210 true negatives. Precision (77.32\%) is lower than recall (84.53\%), meaning the model over predicts sarcasm on some unrelated or ambiguous posts. The failure example shows one mechanism; other errors likely come from noisy attribute words, short tweets with little lexical content, and images whose cultural joke requires world knowledge beyond OCR and attributes. We did not run a systematic synthetic corruption sweep of OCR text or images, so robustness to heavy OCR error remains a limitation rather than a measured guarantee.
 
@@ -267,7 +261,7 @@ Demo per request (CPU) & 3.0--14.2 s \\
 \end{tabular}
 \end{table}
 
-The evaluation feature file for 2,409 examples is itself large: 2,409 $\times$ 196 $\times$ 2,048 float32 values is about 3.9 GB. Training wall clock time for the final notebook was not recorded in the saved outputs; the fusion training uses cached features and runs on the Kaggle GPU environment, while OCR extraction and visual feature preparation are separate preprocessing steps whose checkpoints are cached. This is a reproducibility limitation for exact compute comparisons, although the model size, inference time, and seed results are recorded.
+The evaluation feature file for 2,409 examples is itself large: 2,409 $\times$ 196 $\times$ 2,048 float32 values is about 3.9 GB. Training wall clock time for the final notebook was not recorded in the saved outputs; the fusion training uses cached features and runs on the Kaggle GPU environment, while OCR extraction and visual feature preparation are separate preprocessing steps whose checkpoints are cached. 
 
 \subsection{Do the success criteria hold?}
 The final model improves mean F1 over the reproduced HFM with COCO attributes and the prior HFM with CLIP attributes, though with overlapping seed variability. The OCR ablation lowers mean F1 by 0.37 points and changes 2.45\% of predictions, so OCR tokens help on average within the trained model, though the effect is small and seed variability is modest. The demo runs and handles missing OCR. The main caveat is that the evidence is three seeds on one dataset with shared cached features; the improvements are small enough that they should be described as promising rather than conclusive.
@@ -284,7 +278,7 @@ OCR quality is a practical bottleneck. The extraction can merge words, read inte
 This project added text extracted from images by OCR as an explicit fourth modality to the hierarchical fusion model for multimodal sarcasm detection. OCR tokens share the tweet embedding, take part in guided representation attention, and are masked out when an image has no readable text. The trained system reaches $80.76\pm0.03$\% test F1 on MMSD, above the reproduced HFM with COCO attributes ($80.16\pm0.78$\%) and the prior HFM with CLIP attributes ($80.32\pm0.38$\%). The test time OCR ablation lowers mean F1 to $80.38\pm0.16$\% and changes 2.45\% of test predictions, showing that the OCR content is used by the trained model. The demo exposes OCR text and attributes and demonstrates both a useful case where image text resolves the joke and a failure case where a long, noisy screenshot transcript pushes the model to a false positive. The contribution is a practical fourth modality integration with explicit missing input handling, supported by modest but consistent evidence; stronger claims would require more seeds, an ablation that retrains without the OCR branch, and systematic corrupted input tests.
 
 \section*{AI Assistance Disclosure}
-OpenCode with a language model assistant was used to help plan the implementation, draft and debug code and notebooks, build the demonstration interface, generate tables and the pipeline diagram, and edit this report. All reported measurements were produced by the repository code from saved runs; the author checked the outputs and takes responsibility for the content and claims of the submission.
+OpenCode with GPT 6-Luna and Deepseek V4.1 Flash 1214 assisted with literature review, experiment planning, code and notebook preparation, result checks, report editing, and figure and table generation. The author checked all outputs and takes responsibility for the content and claims of the submission.
 
 \balance
 \begin{thebibliography}{00}
