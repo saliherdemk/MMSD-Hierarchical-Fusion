@@ -95,6 +95,12 @@ demo/artifacts/
   resnet101_coco.pt               # ResNet-101 COCO attribute predictor
 ```
 
+The three model files are available on Kaggle:
+
+- `best_model_seed_42.pth` — <https://www.kaggle.com/datasets/fruich/fusion-model-checkpoint/>
+- `finetuned_resnet50v2.pt` — <https://www.kaggle.com/datasets/fruich/resnet50-finetuned>
+- `resnet101_coco.pt` — <https://www.kaggle.com/datasets/fruich/resnet101-coco>
+
 The vocabularies and embeddings (`words/` and `ExtractWords/`) are already in
 `demo/artifacts/`. Set `DEMO_SEED` to choose a different seed checkpoint. 
 
