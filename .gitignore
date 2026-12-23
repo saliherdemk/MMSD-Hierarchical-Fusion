@@ -1,4 +1,5 @@
 /data
+.gradio/
 **/.ipynb_checkpoints/
 /runs/
 **/__pycache__/
