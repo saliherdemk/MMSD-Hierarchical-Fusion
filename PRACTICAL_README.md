@@ -129,6 +129,6 @@ notebooks (`/kaggle/input/...` on Kaggle). The COCO 2017
 training images and captions used for the attribute predictor are available
 from the COCO dataset distribution. Trained model weights, cached features, and
 the demo artifacts must be placed or generated as described above. The written
-report is `practical_report.pdf`.
+report is `Kaymak_YZM5110_Practical.pdf`.
 
 

@@ -43,5 +43,5 @@ The `notebooks/` directory contains image classifier fine tuning, regional featu
 extraction, and COCO attribute predictor training. These prepare the visual inputs
 used by the experiments.
 
-`research_report.pdf` and `research_report.tex` present the literature review, methods, results, and
+`Kaymak_YZM5110_Research.pdf` and `research_report.tex` present the literature review, methods, results, and
 limitations. `tables/` holds the report tables and `figures/` contains the report diagrams.
