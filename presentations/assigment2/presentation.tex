@@ -1,0 +1,201 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\definecolor{ink}{HTML}{162C40}
+\definecolor{accent}{HTML}{087F8C}
+\definecolor{muted}{HTML}{526575}
+\graphicspath{{figures/}{../../figures/}{demo/examples/}{../../demo/examples/}}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{block title}{fg=white,bg=accent}
+\setbeamercolor{block body}{fg=ink,bg=accent!7}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hspace{0.035\paperwidth}\textcolor{muted}{\scriptsize Salih Erdem Kaymak}\hfill
+  \textcolor{muted}{\scriptsize\insertframenumber/\inserttotalframenumber}\hspace{0.035\paperwidth}\vspace{3mm}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setlength{\parskip}{5pt}
+
+\begin{document}
+
+\begin{frame}[plain]
+\vfill
+{\LARGE\bfseries OCR as a Fourth Modality in\\[2mm]
+Hierarchical Multimodal Sarcasm Detection\par}
+\vspace{9mm}
+{\large Salih Erdem Kaymak\par}
+{\large Student number: 26587006\par}
+\vspace{5mm}
+{\color{muted} Y{\i}ld{\i}z Technical University\\
+Artificial Intelligence and Data Engineering\par}
+\vfill
+\end{frame}
+
+\begin{frame}{Problem: sarcasm can depend on text inside the image}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.43\textwidth}
+\includegraphics[width=0.8\linewidth]{861946619478110208.jpg}
+\begin{center}
+\scriptsize Tweet: ``always remember , exposure can go both ways ! \# art \# artist \# exposure''
+\end{center}
+\end{column}
+\begin{column}{0.54\textwidth}
+\small
+\begin{itemize}
+  \item The tweet alone does not explain the joke.
+  \item The cartoon says the client will pay ``through exposure''.
+  \item Reading that text changes the model's decision from \textbf{not sarcastic (0.412)} to \textbf{sarcastic (0.733)}.
+\end{itemize}
+\begin{block}{Task and users}
+Binary sarcasm classification for tweet--image pairs; a decision aid for social media and moderation analysts.
+\end{block}
+\end{column}
+\end{columns}
+\vfill
+{\scriptsize Example ID 861946619478110208, \texttt{demo/examples/}; seed 42, threshold 0.5.\\
+Test metric: positive-class F1 on the 2,409-row MMSD split.}
+\end{frame}
+
+\begin{frame}{Architecture: hierarchical fusion (HFM)}
+\vspace{-2mm}
+\begin{center}
+\includegraphics[width=0.82\textwidth]{cai2019_architecture.png}
+\end{center}
+\vspace{-3mm}
+{\scriptsize Cai et al., ACL 2019, Fig.~2. Attributes guide text encoding (early fusion); HFM local F1: 80.16 $\pm$ 0.78\%.}
+\end{frame}
+
+\begin{frame}{Modalities: what the system receives}
+\begin{center}
+\small
+\footnotesize
+\begin{tabular}{p{2.6cm}p{4.1cm}p{6.0cm}}
+\toprule
+Modality & What it provides & Representation \\
+\midrule
+Tweet text & author's wording & 75 tokens, GloVe 200-D + BiLSTM (512-D) \\
+Image regions & visual scene & 196 region vectors, 1,024-D each \\
+Image attributes & scene summary & top-5 COCO words, 200-D each \\
+OCR text & words printed in the image & shared tweet vocab, up to 75 tokens \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{2mm}
+\begin{itemize}
+  \item MMSD after cue filtering: 19,816 train / 2,410 validation / 2,409 test rows.
+  \item OCR is present in \textbf{75.4\%} of MMSD images; about one in four images has no readable text.
+\end{itemize}
+\vspace{1mm}
+\begin{block}{Requirement}
+Missing OCR must be ignored by fusion, not treated as empty or negative evidence.
+\end{block}
+\vfill
+{\scriptsize PaddleOCR (confidence $\geq 0.5$), one pass over every MMSD image; MMSD images: 24,635.}
+\end{frame}
+
+\begin{frame}{My contribution: OCR as an explicit fourth modality}
+\vspace{-2mm}
+\begin{center}
+\includegraphics[width=0.82\textwidth]{cai2019_architecture_ocr.png}
+\end{center}
+\vspace{-3mm}
+{\scriptsize Teal: our OCR branch (shared tweet vocabulary, four-modality fusion). Adapted from Cai et al., ACL 2019, Fig.~2.}
+\end{frame}
+
+\begin{frame}{How OCR enters the fusion}
+\small
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\textbf{Shared representation}
+\begin{itemize}
+  \item OCR tokens use the same 12,280-word vocabulary and 200-D GloVe embeddings as the tweet (no separate OCR alphabet).
+\end{itemize}
+\vspace{1mm}
+\textbf{Fourth attention sequence}
+\begin{itemize}
+  \item OCR joins guided attention; the modality softmax has four learned scores.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{Missing OCR masking}
+\begin{itemize}
+  \item All-padding OCR sequence $\Rightarrow$ attention positions masked.
+  \item OCR score set to $-\infty$, so its softmax weight is zero.
+  \item Runs normally on the 24.6\% of images without text.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\begin{block}{From four modalities to one score}
+Each modality yields one vector; the four softmax weights give a weighted sum $\to$ 512-D fused vector $\to$ MLP $\to$ one logit $\to$ sigmoid $P(\text{sarcastic})$.
+\end{block}
+\vfill
+{\scriptsize No OCR-specific encoder; same MMSD splits and seeds 42, 43, 44.}
+\end{frame}
+
+\begin{frame}{Result: small, consistent mean gain}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Model & Test F1 (\%) & Accuracy (\%) \\
+\midrule
+Text-only BiLSTM & $78.38\pm0.36$ & $81.29\pm0.50$ \\
+Concat2 (fine-tuned image) & $79.72\pm0.90$ & $83.31\pm0.61$ \\
+HFM, COCO attributes & $80.16\pm0.78$ & $83.51\pm0.54$ \\
+HFM, CLIP attributes & $80.32\pm0.38$ & $83.42\pm0.60$ \\
+\textbf{HFM + OCR + COCO attributes} & $\mathbf{80.76\pm0.03}$ & $\mathbf{83.96\pm0.25}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{+0.60} points over HFM with COCO attributes; \textbf{+0.44} over the CLIP variant.
+  \item Precision 77.32\%, recall 84.53\% for the final model.
+  \item Margin is small; three seeds, one split, no significance claim.
+\end{itemize}
+\vfill
+{\scriptsize Mean $\pm$ sample SD over seeds 42, 43, 44 on MMSD test (2,409 rows), fixed threshold 0.5.}
+\end{frame}
+
+\begin{frame}{Does OCR content matter? Test-time ablation}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Test input & F1 (\%) & Accuracy (\%) & Changed labels \\
+\midrule
+With OCR & $\mathbf{80.76\pm0.03}$ & $\mathbf{83.96\pm0.25}$ & -- \\
+OCR zeroed & $80.38\pm0.16$ & $83.62\pm0.17$ & 59 (41/58/78) \\
+$\Delta$ & +0.37 & +0.35 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Same trained checkpoints; OCR tokens replaced by padding at test time.
+  \item F1 falls for all three seeds; 2.45\% of test predictions flip.
+  \item Natural missing OCR: 619 test rows (25.7\%); model still runs (F1 81.89 with OCR vs 74.68 without, descriptive).
+\end{itemize}
+\vfill
+{\scriptsize Caveat: zeroing OCR removes OCR content but keeps the extra branch, so this isolates inference contribution only.}
+\end{frame}
+
+\begin{frame}{Live demo: HFM + OCR}
+\vfill
+\begin{block}{Switch to \texttt{python demo/app.py} (seed 42 checkpoint)}
+Input a tweet and its image; the app returns $P(\text{sarcastic})$, the label, the OCR transcript, and the top-5 image attributes.
+\end{block}
+\vspace{3mm}
+\small
+\textbf{What to watch:}
+\begin{itemize}
+  \item \texttt{861946619478110208}: OCR helps, $0.412 \to 0.733$, correct sarcastic.
+  \item \texttt{877816574240972802}: correct either way, $1.000$ both with and without OCR.
+  \item \texttt{822225526987190272}: failure, OCR flips $0.406 \to 0.637$ to the wrong label.
+  \item \texttt{900535065507241986}: no OCR text; demo shows \texttt{[no text detected]}, still $1.000$ sarcastic.
+\end{itemize}
+\vfill
+{\scriptsize Example outputs use saved seed 42 predictions; the live demo runs PaddleOCR, the image encoder, the attribute predictor, and fusion on the fly.}
+\end{frame}
+
+\end{document}
